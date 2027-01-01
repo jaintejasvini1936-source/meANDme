@@ -1,0 +1,6 @@
+{
+  "name": "meandme.",
+  "description": "A little space to keep track of becoming — a vintage paper-inspired personal notebook for daily priorities, tasks, goals, health, and reflections.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

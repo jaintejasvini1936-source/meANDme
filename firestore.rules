@@ -1,0 +1,225 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net — default deny everything unless explicitly permitted below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Primitive Helpers ----------
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(val) {
+      return val is string && val.size() == 10 && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidOptionalDate(val) {
+      return val is string && val.size() <= 10 && val.matches('^(|\\d{4}-\\d{2}-\\d{2})$');
+    }
+
+    function isValidOptionalTime(val) {
+      return val is string && val.size() <= 5 && val.matches('^(|\\d{2}:\\d{2})$');
+    }
+
+    // ---------- Entity Validation Blueprints ----------
+
+    function isValidProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'displayName', 'email', 'theme', 'waterTargetGlasses',
+        'glassSizeMl', 'timezone', 'sampleDataSeeded', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'displayName', 'email', 'theme', 'waterTargetGlasses',
+        'glassSizeMl', 'timezone', 'sampleDataSeeded', 'createdAt', 'updatedAt'
+      ]) &&
+      data.uid is string && data.uid == userId && data.uid == request.auth.uid && isValidId(data.uid) &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+      data.email is string && data.email.size() <= 200 &&
+      data.theme in ['light', 'dark'] &&
+      data.waterTargetGlasses is int && data.waterTargetGlasses >= 1 && data.waterTargetGlasses <= 30 &&
+      data.glassSizeMl is int && data.glassSizeMl >= 50 && data.glassSizeMl <= 1000 &&
+      data.timezone is string && data.timezone.size() >= 1 && data.timezone.size() <= 80 &&
+      data.sampleDataSeeded is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidTask(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'title', 'notes', 'priority', 'isTopPriority',
+        'category', 'dueDate', 'reminderTime', 'recurrence',
+        'completed', 'completedAt', 'isSample', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'title', 'notes', 'priority', 'isTopPriority',
+        'category', 'dueDate', 'reminderTime', 'recurrence',
+        'completed', 'completedAt', 'isSample', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid && isValidId(data.ownerId) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+      data.notes is string && data.notes.size() <= 2000 &&
+      data.priority in ['high', 'medium', 'low'] &&
+      data.isTopPriority is bool &&
+      data.category in ['Personal', 'GSoC 2027', 'Learning', 'Health', 'Home', 'Errands', 'Other'] &&
+      isValidOptionalDate(data.dueDate) &&
+      isValidOptionalTime(data.reminderTime) &&
+      data.recurrence in ['none', 'daily', 'weekdays', 'weekly'] &&
+      data.completed is bool &&
+      (data.completed == true ? data.completedAt is timestamp : data.completedAt == null) &&
+      data.isSample is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidDailyCheckin(data, userId, dateKey) {
+      return data.keys().hasAll([
+        'ownerId', 'dateKey', 'mood', 'moodNote', 'energyLevel',
+        'waterGlasses', 'steps', 'isSample', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'dateKey', 'mood', 'moodNote', 'energyLevel',
+        'waterGlasses', 'steps', 'isSample', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid && isValidId(data.ownerId) &&
+      data.dateKey is string && data.dateKey == dateKey && isValidDateKey(data.dateKey) &&
+      data.mood in ['', 'Calm', 'Hopeful', 'Focused', 'Grateful', 'Neutral', 'Tired', 'Reflective', 'Overwhelmed'] &&
+      data.moodNote is string && data.moodNote.size() <= 500 &&
+      data.energyLevel is int && data.energyLevel >= 0 && data.energyLevel <= 5 &&
+      data.waterGlasses is int && data.waterGlasses >= 0 && data.waterGlasses <= 60 &&
+      data.steps is int && data.steps >= 0 && data.steps <= 200000 &&
+      data.isSample is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // ---------- User Profile & Preferences (PII isolated to owner) ----------
+    match /users/{userId}/profile/{docId} {
+      allow get: if isValidId(userId) && docId == 'main' && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && docId == 'main'
+        && isValidProfile(incoming(), userId)
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && docId == 'main'
+        && isValidProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'theme', 'waterTargetGlasses', 'glassSizeMl', 'timezone', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'sampleDataSeeded', 'updatedAt'
+          ])
+        );
+
+      allow delete: if false;
+    }
+
+    // ---------- Tasks ----------
+    match /users/{userId}/tasks/{taskId} {
+      allow get: if isValidId(userId) && isValidId(taskId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+      allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(taskId)
+        && isValidTask(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(taskId)
+        && isValidTask(incoming(), userId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Toggle completion
+          incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'completedAt', 'updatedAt']) ||
+          // Action: Pin / unpin Top 3 priority
+          incoming().diff(existing()).affectedKeys().hasOnly(['isTopPriority', 'updatedAt']) ||
+          // Action: Edit task details
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'notes', 'priority', 'isTopPriority', 'category',
+            'dueDate', 'reminderTime', 'recurrence', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(taskId) && existing().ownerId == request.auth.uid;
+    }
+
+    // ---------- Daily Check-ins (Morning Mood, Water Glasses, Steps) ----------
+    match /users/{userId}/dailyCheckins/{dateKey} {
+      allow get: if isValidId(userId) && isValidDateKey(dateKey) && isOwner(userId) && existing().ownerId == request.auth.uid;
+      allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidDateKey(dateKey)
+        && isValidDailyCheckin(incoming(), userId, dateKey)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidDateKey(dateKey)
+        && isValidDailyCheckin(incoming(), userId, dateKey)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().dateKey == existing().dateKey
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Log morning mood
+          incoming().diff(existing()).affectedKeys().hasOnly(['mood', 'moodNote', 'energyLevel', 'isSample', 'updatedAt']) ||
+          // Action: Log water glasses
+          incoming().diff(existing()).affectedKeys().hasOnly(['waterGlasses', 'isSample', 'updatedAt']) ||
+          // Action: Log daily steps
+          incoming().diff(existing()).affectedKeys().hasOnly(['steps', 'isSample', 'updatedAt'])
+        );
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidDateKey(dateKey) && existing().ownerId == request.auth.uid;
+    }
+  }
+}

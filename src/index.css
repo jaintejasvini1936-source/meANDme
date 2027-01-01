@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-parchment: #F2E9D8;
+  --bg-paper: #FBF6EB;
+  --bg-paper-elevated: #FFFDF8;
+  --bg-paper-subtle: #EAE0CD;
+  --ink-primary: #49372B;
+  --ink-secondary: #75604C;
+  --ink-muted: #8C7762;
+  --accent-coffee: #A47B55;
+  --accent-coffee-hover: #8E6743;
+  --accent-coffee-soft: #E9DCC9;
+  --accent-olive: #686C4D;
+  --accent-olive-soft: #E4E4D8;
+  --accent-rust: #9E4E3D;
+  --accent-rust-soft: #F3E2DD;
+  --border-beige: #D8C9B3;
+  --border-subtle: #E5DAC8;
+  --shadow-page: 0 1px 2px rgba(73, 55, 43, 0.05), 0 8px 24px -14px rgba(73, 55, 43, 0.14);
+  --shadow-card: 0 1px 3px rgba(73, 55, 43, 0.04), 0 4px 12px -6px rgba(73, 55, 43, 0.08);
+  --paper-grain-opacity: 0.22;
+}
+
+.dark {
+  --bg-parchment: #1A1411;
+  --bg-paper: #231B16;
+  --bg-paper-elevated: #2B211B;
+  --bg-paper-subtle: #31261F;
+  --ink-primary: #EFE6D5;
+  --ink-secondary: #C5B49F;
+  --ink-muted: #9D8C78;
+  --accent-coffee: #C69B71;
+  --accent-coffee-hover: #D4AE87;
+  --accent-coffee-soft: #382B22;
+  --accent-olive: #9BA07C;
+  --accent-olive-soft: #2D3025;
+  --accent-rust: #D98977;
+  --accent-rust-soft: #3A2520;
+  --border-beige: #403329;
+  --border-subtle: #342921;
+  --shadow-page: 0 2px 6px rgba(0, 0, 0, 0.28), 0 14px 32px -16px rgba(0, 0, 0, 0.55);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.24), 0 6px 16px -8px rgba(0, 0, 0, 0.42);
+  --paper-grain-opacity: 0;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-parchment);
+  color: var(--ink-primary);
+  font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.dark body {
+  letter-spacing: 0.008em;
+}
+
+.font-serif-display {
+  font-family: "Fraunces", Georgia, serif;
+  font-optical-sizing: auto;
+}
+
+.font-handwritten {
+  font-family: "Caveat", cursive;
+}
+
+.font-mono-data {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.notebook-paper-sheet {
+  background-color: var(--bg-paper);
+  box-shadow: var(--shadow-page);
+  border: 1px solid var(--border-beige);
+}
+
+.notebook-card {
+  background-color: var(--bg-paper-elevated);
+  border: 1px solid var(--border-beige);
+  box-shadow: var(--shadow-card);
+}
+
+.notebook-ruled-row {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.notebook-ruled-row:last-child {
+  border-bottom: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Subtle organic paper grain overlay in light mode only */
+.paper-grain-layer {
+  background-image: url("/src/assets/images/aged_parchment_texture_1798791624578.jpg");
+  background-size: cover;
+  background-position: center;
+  opacity: var(--paper-grain-opacity);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* Focus visibility matching ink palette */
+*:focus-visible {
+  outline: 2px solid var(--accent-coffee);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-beige);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-muted);
+}

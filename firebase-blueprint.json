@@ -1,0 +1,253 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and notebook preferences, readable and writable only by the owning user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Preferred name used in personalized greetings.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Private email address from Firebase Auth.",
+          "maxLength": 200
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"],
+          "description": "Preferred notebook visual theme."
+        },
+        "waterTargetGlasses": {
+          "type": "integer",
+          "description": "Daily target number of glasses of water (1 to 30)."
+        },
+        "glassSizeMl": {
+          "type": "integer",
+          "description": "Volume of one glass of water in milliliters (50 to 1000)."
+        },
+        "timezone": {
+          "type": "string",
+          "description": "IANA timezone identifier (e.g. America/Los_Angeles).",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "sampleDataSeeded": {
+          "type": "boolean",
+          "description": "Tracks whether optional sample notebook entries were added by the user."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "theme",
+        "waterTargetGlasses",
+        "glassSizeMl",
+        "timezone",
+        "sampleDataSeeded",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TaskItem": {
+      "title": "TaskItem",
+      "description": "A personal notebook task owned strictly by one user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the task owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Short task title.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional task notes.",
+          "maxLength": 2000
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["high", "medium", "low"],
+          "description": "Task priority level."
+        },
+        "isTopPriority": {
+          "type": "boolean",
+          "description": "Whether this task is pinned to Today's Top 3 Priorities."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Personal", "GSoC 2027", "Learning", "Health", "Home", "Errands", "Other"],
+          "description": "Notebook category for organizing tasks."
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "Optional due date in YYYY-MM-DD format, or empty string.",
+          "maxLength": 10,
+          "pattern": "^(|\\d{4}-\\d{2}-\\d{2})$"
+        },
+        "reminderTime": {
+          "type": "string",
+          "description": "Optional local reminder time in HH:mm format, or empty string.",
+          "maxLength": 5,
+          "pattern": "^(|\\d{2}:\\d{2})$"
+        },
+        "recurrence": {
+          "type": "string",
+          "enum": ["none", "daily", "weekdays", "weekly"],
+          "description": "Recurrence pattern for the task."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Completion state. Never auto-completed for overdue items."
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optional timestamp when the user manually completed the task."
+        },
+        "isSample": {
+          "type": "boolean",
+          "description": "Marks explicitly loaded sample entries so they can be removed cleanly."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the task was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the task was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "notes",
+        "priority",
+        "isTopPriority",
+        "category",
+        "dueDate",
+        "reminderTime",
+        "recurrence",
+        "completed",
+        "completedAt",
+        "isSample",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyCheckin": {
+      "title": "DailyCheckin",
+      "description": "Daily morning mood check-in, water intake counter, and manual step entry keyed by YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Local date key in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "mood": {
+          "type": "string",
+          "enum": ["", "Calm", "Hopeful", "Focused", "Grateful", "Neutral", "Tired", "Reflective", "Overwhelmed"],
+          "description": "Selected morning mood label, or empty string if not yet logged."
+        },
+        "moodNote": {
+          "type": "string",
+          "description": "Optional brief morning check-in reflection (not diary content).",
+          "maxLength": 500
+        },
+        "energyLevel": {
+          "type": "integer",
+          "description": "Self-reported energy level from 0 (unset) to 5."
+        },
+        "waterGlasses": {
+          "type": "integer",
+          "description": "Number of glasses of water logged today (0 to 60)."
+        },
+        "steps": {
+          "type": "integer",
+          "description": "Manually logged steps walked today (0 to 200000)."
+        },
+        "isSample": {
+          "type": "boolean",
+          "description": "Marks explicitly loaded sample check-in data."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "dateKey",
+        "mood",
+        "moodNote",
+        "energyLevel",
+        "waterGlasses",
+        "steps",
+        "isSample",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and notebook preferences strictly isolated to the owning user."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/TaskItem" },
+      "description": "User's private task items with owner isolation, priority, recurrence, and optional reminder times."
+    },
+    "/users/{userId}/dailyCheckins/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyCheckin" },
+      "description": "User's daily mood check-in, water glass count, and manual step count keyed by YYYY-MM-DD."
+    }
+  }
+}
