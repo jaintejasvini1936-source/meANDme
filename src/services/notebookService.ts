@@ -18,10 +18,15 @@ import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import {
   LIMITS,
   type DailyCheckin,
+  type DateFormatOption,
+  type DefaultCalendarViewOption,
   type MoodOption,
+  type ReminderPreferences,
   type TaskDraftInput,
   type TaskItem,
+  type TextScaleOption,
   type ThemeMode,
+  type TimeFormatOption,
   type UserProfile,
 } from '../types/notebook';
 
@@ -117,7 +122,15 @@ export async function updateProfilePreferences(
     theme: ThemeMode;
     waterTargetGlasses: number;
     glassSizeMl: number;
+    stepGoal?: number;
     timezone: string;
+    dateFormat?: DateFormatOption;
+    timeFormat?: TimeFormatOption;
+    defaultCalendarView?: DefaultCalendarViewOption;
+    accessibilityTextScale?: TextScaleOption;
+    accessibilityReducedMotion?: boolean;
+    accessibilityHighContrast?: boolean;
+    reminderPreferences?: ReminderPreferences;
   }
 ): Promise<void> {
   const path = `users/${uid}/profile/main`;
@@ -126,13 +139,59 @@ export async function updateProfilePreferences(
     throw new Error('Display name cannot be empty.');
   }
   const cleanTz = updates.timezone.trim().slice(0, LIMITS.TIMEZONE_MAX) || 'UTC';
+  const payload: Record<string, unknown> = {
+    displayName: cleanName,
+    theme: updates.theme,
+    waterTargetGlasses: clampInt(updates.waterTargetGlasses, LIMITS.WATER_TARGET_MIN, LIMITS.WATER_TARGET_MAX),
+    glassSizeMl: clampInt(updates.glassSizeMl, LIMITS.GLASS_SIZE_MIN, LIMITS.GLASS_SIZE_MAX),
+    timezone: cleanTz,
+    updatedAt: serverTimestamp(),
+  };
+  if (typeof updates.stepGoal === 'number' && Number.isFinite(updates.stepGoal)) {
+    payload.stepGoal = clampInt(updates.stepGoal, 0, LIMITS.STEP_GOAL_MAX);
+  }
+  if (updates.dateFormat) payload.dateFormat = updates.dateFormat;
+  if (updates.timeFormat) payload.timeFormat = updates.timeFormat;
+  if (updates.defaultCalendarView) payload.defaultCalendarView = updates.defaultCalendarView;
+  if (updates.accessibilityTextScale) payload.accessibilityTextScale = updates.accessibilityTextScale;
+  if (typeof updates.accessibilityReducedMotion === 'boolean') {
+    payload.accessibilityReducedMotion = updates.accessibilityReducedMotion;
+  }
+  if (typeof updates.accessibilityHighContrast === 'boolean') {
+    payload.accessibilityHighContrast = updates.accessibilityHighContrast;
+  }
+  if (updates.reminderPreferences) {
+    payload.reminderPreferences = {
+      browserEnabled: Boolean(updates.reminderPreferences.browserEnabled),
+      tasks: Boolean(updates.reminderPreferences.tasks),
+      medications: Boolean(updates.reminderPreferences.medications),
+      calendarEvents: Boolean(updates.reminderPreferences.calendarEvents),
+      routines: Boolean(updates.reminderPreferences.routines),
+      emotions: Boolean(updates.reminderPreferences.emotions),
+    };
+  }
+  try {
+    await updateDoc(profileDocRef(uid), payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function updateProfileReminderPreferences(
+  uid: string,
+  prefs: ReminderPreferences
+): Promise<void> {
+  const path = `users/${uid}/profile/main`;
   try {
     await updateDoc(profileDocRef(uid), {
-      displayName: cleanName,
-      theme: updates.theme,
-      waterTargetGlasses: clampInt(updates.waterTargetGlasses, LIMITS.WATER_TARGET_MIN, LIMITS.WATER_TARGET_MAX),
-      glassSizeMl: clampInt(updates.glassSizeMl, LIMITS.GLASS_SIZE_MIN, LIMITS.GLASS_SIZE_MAX),
-      timezone: cleanTz,
+      reminderPreferences: {
+        browserEnabled: Boolean(prefs.browserEnabled),
+        tasks: Boolean(prefs.tasks),
+        medications: Boolean(prefs.medications),
+        calendarEvents: Boolean(prefs.calendarEvents),
+        routines: Boolean(prefs.routines),
+        emotions: Boolean(prefs.emotions),
+      },
       updatedAt: serverTimestamp(),
     });
   } catch (error) {
@@ -145,6 +204,29 @@ export async function updateProfileTheme(uid: string, theme: ThemeMode): Promise
   try {
     await updateDoc(profileDocRef(uid), {
       theme,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function updateProfileMoodColors(
+  uid: string,
+  moodColors: Record<string, string>
+): Promise<void> {
+  const path = `users/${uid}/profile/main`;
+  const clean: Record<string, string> = {};
+  for (const [key, value] of Object.entries(moodColors)) {
+    if (Object.keys(clean).length >= 20) break;
+    const k = key.trim().slice(0, 32);
+    if (k && /^#[0-9a-fA-F]{6}$/.test(value)) {
+      clean[k] = value.toUpperCase();
+    }
+  }
+  try {
+    await updateDoc(profileDocRef(uid), {
+      moodColors: clean,
       updatedAt: serverTimestamp(),
     });
   } catch (error) {

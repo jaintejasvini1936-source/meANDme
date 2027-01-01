@@ -62,6 +62,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [theme]);
 
+  // Sync accessibility preference classes on <html>
+  useEffect(() => {
+    const root = document.documentElement;
+    if (profile?.accessibilityTextScale === 'large') {
+      root.classList.add('text-scale-large');
+    } else {
+      root.classList.remove('text-scale-large');
+    }
+    if (profile?.accessibilityReducedMotion) {
+      root.classList.add('reduce-motion');
+    } else {
+      root.classList.remove('reduce-motion');
+    }
+    if (profile?.accessibilityHighContrast) {
+      root.classList.add('high-contrast');
+    } else {
+      root.classList.remove('high-contrast');
+    }
+  }, [
+    profile?.accessibilityTextScale,
+    profile?.accessibilityReducedMotion,
+    profile?.accessibilityHighContrast,
+  ]);
+
   // Run startup Firestore reachability check
   useEffect(() => {
     void testConnection();

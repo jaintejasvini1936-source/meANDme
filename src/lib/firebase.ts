@@ -40,24 +40,25 @@ export function handleFirestoreError(
   operationType: OperationType,
   path: string | null
 ): never {
+  const safeMessage = error instanceof Error ? error.message : String(error);
+  // Redact user UID segment from logged path so no user identifier or email leaks to browser console logs
+  const safeCollectionPath = path
+    ? path.replace(/users\/[^/]+\//, 'users/<redacted>/')
+    : null;
+  console.error('Firestore Error:', {
+    operationType,
+    path: safeCollectionPath,
+    message: safeMessage,
+  });
   const errInfo: FirestoreErrorInfo = {
-    error: error instanceof Error ? error.message : String(error),
+    error: safeMessage,
     authInfo: {
-      userId: auth.currentUser?.uid,
-      email: auth.currentUser?.email,
-      emailVerified: auth.currentUser?.emailVerified,
-      isAnonymous: auth.currentUser?.isAnonymous,
-      tenantId: auth.currentUser?.tenantId,
-      providerInfo:
-        auth.currentUser?.providerData?.map((provider) => ({
-          providerId: provider.providerId,
-          email: provider.email,
-        })) || [],
+      isAnonymous: auth.currentUser?.isAnonymous ?? null,
+      emailVerified: auth.currentUser?.emailVerified ?? null,
     },
     operationType,
-    path,
+    path: safeCollectionPath,
   };
-  console.error('Firestore Error: ', JSON.stringify(errInfo));
   throw new Error(JSON.stringify(errInfo));
 }
 

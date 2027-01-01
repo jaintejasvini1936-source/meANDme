@@ -10,6 +10,7 @@ export type NavSectionId =
   | 'my-diary'
   | 'my-calendar'
   | 'my-progress'
+  | 'month-in-colours'
   | 'settings';
 
 export type ThemeMode = 'light' | 'dark';
@@ -50,6 +51,7 @@ export const LIMITS = {
   GLASS_SIZE_MAX: 1000,
   WATER_GLASSES_MAX: 60,
   STEPS_MAX: 200000,
+  STEP_GOAL_MAX: 100000,
   TASK_TITLE_MIN: 1,
   TASK_TITLE_MAX: 160,
   TASK_NOTES_MAX: 2000,
@@ -88,6 +90,29 @@ export const MOOD_OPTIONS: readonly Exclude<MoodOption, ''>[] = [
   'Overwhelmed',
 ];
 
+export type DateFormatOption = 'MMM D, YYYY' | 'DD/MM/YYYY' | 'MM/DD/YYYY' | 'YYYY-MM-DD';
+export type TimeFormatOption = '12h' | '24h';
+export type DefaultCalendarViewOption = 'month' | 'week' | 'day';
+export type TextScaleOption = 'normal' | 'large';
+
+export interface ReminderPreferences {
+  browserEnabled: boolean;
+  tasks: boolean;
+  medications: boolean;
+  calendarEvents: boolean;
+  routines: boolean;
+  emotions: boolean;
+}
+
+export const DEFAULT_REMINDER_PREFERENCES: ReminderPreferences = {
+  browserEnabled: false,
+  tasks: true,
+  medications: true,
+  calendarEvents: true,
+  routines: false,
+  emotions: false,
+};
+
 export interface UserProfile {
   uid: string;
   displayName: string;
@@ -95,8 +120,17 @@ export interface UserProfile {
   theme: ThemeMode;
   waterTargetGlasses: number;
   glassSizeMl: number;
+  stepGoal?: number;
   timezone: string;
   sampleDataSeeded: boolean;
+  dateFormat?: DateFormatOption;
+  timeFormat?: TimeFormatOption;
+  defaultCalendarView?: DefaultCalendarViewOption;
+  accessibilityTextScale?: TextScaleOption;
+  accessibilityReducedMotion?: boolean;
+  accessibilityHighContrast?: boolean;
+  reminderPreferences?: ReminderPreferences;
+  moodColors?: Record<string, string>;
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }
@@ -115,6 +149,8 @@ export interface TaskItem {
   completed: boolean;
   completedAt: Timestamp | null;
   isSample: boolean;
+  gsocTaskId?: string;
+  estimatedMinutes?: number;
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }
@@ -128,6 +164,7 @@ export interface TaskDraftInput {
   dueDate: string;
   reminderTime: string;
   recurrence: TaskRecurrence;
+  estimatedMinutes?: number;
 }
 
 export interface DailyCheckin {
@@ -153,13 +190,14 @@ export interface NavItemDefinition {
 
 export const NAV_ITEMS: readonly NavItemDefinition[] = [
   { id: 'my-day', label: 'My Day', phase: 1, isLive: true, subtitle: 'Priorities, tasks & morning page' },
-  { id: 'my-goals', label: 'My Goals', phase: 2, isLive: false, subtitle: 'GSoC 2027, DSA & extra learning' },
-  { id: 'my-health', label: 'My Health', phase: 3, isLive: false, subtitle: 'Steps, water & exercise planner' },
-  { id: 'my-medications', label: 'My Medications', phase: 4, isLive: false, subtitle: 'Schedules, doses & reminders' },
-  { id: 'my-skincare', label: 'My Skincare', phase: 5, isLive: false, subtitle: 'Inventory & routine builder' },
-  { id: 'my-emotions', label: 'My Emotions', phase: 6, isLive: false, subtitle: 'Check-ins & weekly patterns' },
-  { id: 'my-diary', label: 'My Diary', phase: 6, isLive: false, subtitle: 'Encrypted private journal' },
-  { id: 'my-calendar', label: 'My Calendar', phase: 7, isLive: false, subtitle: 'Unified schedule view' },
-  { id: 'my-progress', label: 'My Progress', phase: 7, isLive: false, subtitle: 'Analytics & nightly summary' },
+  { id: 'my-goals', label: 'My Goals', phase: 2, isLive: true, subtitle: 'GSoC 2027, DSA & extra learning' },
+  { id: 'my-health', label: 'My Health', phase: 3, isLive: true, subtitle: 'Steps, water & exercise planner' },
+  { id: 'my-medications', label: 'My Medications', phase: 4, isLive: true, subtitle: 'Schedules, doses & reminders' },
+  { id: 'my-skincare', label: 'My Skincare', phase: 5, isLive: true, subtitle: 'Inventory, routines & ingredient notes' },
+  { id: 'my-emotions', label: 'My Emotions', phase: 6, isLive: true, subtitle: 'Check-ins, calendar & weekly insights' },
+  { id: 'my-diary', label: 'My Diary', phase: 6, isLive: true, subtitle: 'Encrypted private notebook' },
+  { id: 'my-calendar', label: 'My Calendar', phase: 7, isLive: true, subtitle: 'Unified schedule view' },
+  { id: 'my-progress', label: 'My Progress', phase: 7, isLive: true, subtitle: 'Consistency & personal growth review' },
+  { id: 'month-in-colours', label: 'Month in Colours', phase: 9, isLive: true, subtitle: 'Printable monthly colour habit grids' },
   { id: 'settings', label: 'Settings', phase: 1, isLive: true, subtitle: 'Preferences, export & account' },
 ];

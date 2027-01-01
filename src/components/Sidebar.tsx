@@ -7,6 +7,7 @@ import {
   HeartPulse,
   Moon,
   NotebookPen,
+  Palette,
   Pill,
   Settings,
   Smile,
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { NAV_ITEMS, type NavSectionId } from '../types/notebook';
+import { PWAInstallButton } from './pwa/PWAInstallButton';
 
 const SECTION_ICONS: Record<NavSectionId, LucideIcon> = {
   'my-day': NotebookPen,
@@ -29,6 +31,7 @@ const SECTION_ICONS: Record<NavSectionId, LucideIcon> = {
   'my-diary': BookLock,
   'my-calendar': CalendarDays,
   'my-progress': BarChart3,
+  'month-in-colours': Palette,
   settings: Settings,
 };
 
@@ -167,7 +170,8 @@ export function Sidebar({
       </nav>
 
       {/* Bottom account & theme footer */}
-      <div className={`border-t border-[var(--border-subtle)] ${isCompact ? 'p-2.5' : 'p-4'} space-y-3`}>
+      <div className={`border-t border-[var(--border-subtle)] ${isCompact ? 'p-2.5' : 'p-4'} space-y-2.5`}>
+        <PWAInstallButton variant="sidebar" compact={isCompact} />
         <button
           type="button"
           onClick={() => void setTheme(theme === 'light' ? 'dark' : 'light')}

@@ -1,4 +1,4 @@
-import type { TaskRecurrence } from '../types/notebook';
+import type { DateFormatOption, TaskRecurrence, TimeFormatOption } from '../types/notebook';
 
 export function getBrowserTimezone(): string {
   try {
@@ -100,6 +100,28 @@ export function formatTime12Hour(hhmm: string): string {
   const suffix = h >= 12 ? 'PM' : 'AM';
   const hour12 = h % 12 || 12;
   return `${hour12}:${mStr} ${suffix}`;
+}
+
+export function formatTimeByPref(hhmm: string, timeFormat: TimeFormatOption = '12h'): string {
+  if (!hhmm || !/^\d{2}:\d{2}$/.test(hhmm)) return '';
+  return timeFormat === '24h' ? hhmm : formatTime12Hour(hhmm);
+}
+
+export function formatDateByPref(
+  dateKey: string,
+  dateFormat: DateFormatOption = 'MMM D, YYYY'
+): string {
+  if (!dateKey || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return '';
+  const [y, m, d] = dateKey.split('-');
+  if (dateFormat === 'YYYY-MM-DD') return `${y}-${m}-${d}`;
+  if (dateFormat === 'DD/MM/YYYY') return `${d}/${m}/${y}`;
+  if (dateFormat === 'MM/DD/YYYY') return `${m}/${d}/${y}`;
+  const date = new Date(Number.parseInt(y, 10), Number.parseInt(m, 10) - 1, Number.parseInt(d, 10));
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(date);
 }
 
 export function getNextOccurrenceDate(baseDateKey: string, recurrence: TaskRecurrence): string {

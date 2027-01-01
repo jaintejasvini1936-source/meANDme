@@ -95,6 +95,15 @@ const MODULE_PLANS: Record<
       'Never includes AI-generated summaries of private diary text',
     ],
   },
+  'month-in-colours': {
+    summary:
+      'Printable monthly colour-coded habit grids across mood, exercise, medications, skincare, water, and steps.',
+    plannedItems: [
+      'Month-by-month colour squares synced directly with existing module records',
+      'Customisable mood colour palette persisted to your profile',
+      'Interactive day details without exposing private diary content',
+    ],
+  },
 };
 
 export function UpcomingModuleView({

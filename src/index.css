@@ -130,6 +130,34 @@ body {
   }
 }
 
+/* Phase 8 accessibility preferences */
+html.text-scale-large {
+  font-size: 112.5%;
+}
+
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html.high-contrast {
+  --border-beige: #A69175;
+  --border-subtle: #C2AF95;
+  --ink-secondary: #534134;
+  --ink-muted: #695443;
+}
+
+html.dark.high-contrast {
+  --border-beige: #7C6854;
+  --border-subtle: #5C4B3B;
+  --ink-secondary: #E4D7C4;
+  --ink-muted: #CBBBA6;
+}
+
 /* Custom subtle scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
@@ -145,3 +173,176 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--ink-muted);
 }
+
+/* ---------- Playful My Day Scrapbook Theme (scoped so other modules stay calm) ---------- */
+.myday-scrapbook {
+  --scrap-butter: #F8E9C8;
+  --scrap-butter-soft: #FDF5E3;
+  --scrap-coral: #FF6B62;
+  --scrap-coral-soft: #FFE7E5;
+  --scrap-coral-ink: #A82B24;
+  --scrap-cobalt: #5267D8;
+  --scrap-cobalt-soft: #E8ECFC;
+  --scrap-cobalt-ink: #2C3E9F;
+  --scrap-lavender: #B9A1DC;
+  --scrap-lavender-soft: #EFE8FA;
+  --scrap-lavender-ink: #533B79;
+  --scrap-sage: #9BBE91;
+  --scrap-sage-soft: #E8F2E5;
+  --scrap-sage-ink: #35582C;
+  --scrap-ink: #302C38;
+  --scrap-ink-muted: #655F70;
+  --scrap-white: #FFFDF7;
+  --scrap-border: rgba(48, 44, 56, 0.14);
+  --scrap-shadow: 0 3px 0 rgba(48, 44, 56, 0.12), 0 10px 22px -14px rgba(48, 44, 56, 0.28);
+  --scrap-sticker-shadow: 0 2.5px 0 rgba(48, 44, 56, 0.16);
+}
+
+.dark .myday-scrapbook {
+  --scrap-butter: #4B4026;
+  --scrap-butter-soft: #352E1E;
+  --scrap-coral: #FF7F77;
+  --scrap-coral-soft: #432423;
+  --scrap-coral-ink: #FFC4BF;
+  --scrap-cobalt: #7D90EE;
+  --scrap-cobalt-soft: #242A47;
+  --scrap-cobalt-ink: #C9D2FC;
+  --scrap-lavender: #C7B3E6;
+  --scrap-lavender-soft: #322843;
+  --scrap-lavender-ink: #E6DBF7;
+  --scrap-sage: #A8CB9E;
+  --scrap-sage-soft: #253423;
+  --scrap-sage-ink: #D4EAD0;
+  --scrap-ink: #F5F1E8;
+  --scrap-ink-muted: #C2BAC9;
+  --scrap-white: #28232E;
+  --scrap-border: rgba(245, 241, 232, 0.16);
+  --scrap-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), 0 12px 26px -14px rgba(0, 0, 0, 0.55);
+  --scrap-sticker-shadow: 0 2.5px 0 rgba(0, 0, 0, 0.42);
+}
+
+.scrap-paper-hero {
+  background-color: var(--scrap-white);
+  background-image: radial-gradient(rgba(82, 103, 216, 0.08) 1px, transparent 1px);
+  background-size: 18px 18px;
+  border: 1.5px solid var(--scrap-border);
+  box-shadow: var(--scrap-shadow);
+}
+
+.dark .scrap-paper-hero {
+  background-image: radial-gradient(rgba(248, 233, 200, 0.08) 1px, transparent 1px);
+}
+
+.scrap-card {
+  border: 1.5px solid var(--scrap-border);
+  box-shadow: var(--scrap-shadow);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.scrap-card:hover {
+  transform: translateY(-2px);
+}
+
+.scrap-sticker-btn {
+  border: 1.5px solid var(--scrap-border);
+  box-shadow: var(--scrap-sticker-shadow);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms ease;
+}
+
+.scrap-sticker-btn:hover:not(:disabled) {
+  transform: translateY(-2px) rotate(-0.6deg);
+}
+
+.scrap-sticker-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 rgba(48, 44, 56, 0.16);
+}
+
+.scrap-washi {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.5deg);
+  width: 64px;
+  height: 18px;
+  border-radius: 2px;
+  opacity: 0.88;
+  pointer-events: none;
+  box-shadow: 0 1px 2px rgba(48, 44, 56, 0.1);
+}
+
+.scrap-washi-butter {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(248, 233, 200, 0.92),
+    rgba(248, 233, 200, 0.92) 6px,
+    rgba(255, 253, 247, 0.82) 6px,
+    rgba(255, 253, 247, 0.82) 10px
+  );
+}
+
+.scrap-washi-lavender {
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(185, 161, 220, 0.82),
+    rgba(185, 161, 220, 0.82) 5px,
+    rgba(239, 232, 250, 0.88) 5px,
+    rgba(239, 232, 250, 0.88) 9px
+  );
+}
+
+.scrap-washi-sage {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(155, 190, 145, 0.85),
+    rgba(155, 190, 145, 0.85) 5px,
+    rgba(232, 242, 229, 0.88) 5px,
+    rgba(232, 242, 229, 0.88) 9px
+  );
+}
+
+.scrap-washi-coral {
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 107, 98, 0.72),
+    rgba(255, 107, 98, 0.72) 5px,
+    rgba(255, 231, 229, 0.86) 5px,
+    rgba(255, 231, 229, 0.86) 9px
+  );
+}
+
+@keyframes stickerPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.24) rotate(-8deg); }
+  75% { transform: scale(0.94) rotate(3deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.animate-sticker-pop {
+  animation: stickerPop 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes gentleSpinSlow {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.scrap-star-spin:hover {
+  animation: gentleSpinSlow 3.6s linear infinite;
+}
+
+@keyframes noteFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-note-fade {
+  animation: noteFadeIn 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+

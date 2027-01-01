@@ -5,249 +5,605 @@
       "description": "Private user account profile and notebook preferences, readable and writable only by the owning user.",
       "type": "object",
       "properties": {
-        "uid": {
-          "type": "string",
-          "description": "Firebase Auth UID of the owner.",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "theme": { "type": "string", "enum": ["light", "dark"] },
+        "waterTargetGlasses": { "type": "integer" },
+        "glassSizeMl": { "type": "integer" },
+        "stepGoal": { "type": "integer" },
+        "timezone": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "sampleDataSeeded": { "type": "boolean" },
+        "dateFormat": { "type": "string", "enum": ["MMM D, YYYY", "DD/MM/YYYY", "MM/DD/YYYY", "YYYY-MM-DD"] },
+        "timeFormat": { "type": "string", "enum": ["12h", "24h"] },
+        "defaultCalendarView": { "type": "string", "enum": ["month", "week", "day"] },
+        "accessibilityTextScale": { "type": "string", "enum": ["normal", "large"] },
+        "accessibilityReducedMotion": { "type": "boolean" },
+        "accessibilityHighContrast": { "type": "boolean" },
+        "reminderPreferences": {
+          "type": "object",
+          "properties": {
+            "browserEnabled": { "type": "boolean" },
+            "tasks": { "type": "boolean" },
+            "medications": { "type": "boolean" },
+            "calendarEvents": { "type": "boolean" },
+            "routines": { "type": "boolean" },
+            "emotions": { "type": "boolean" }
+          }
         },
-        "displayName": {
-          "type": "string",
-          "description": "Preferred name used in personalized greetings.",
-          "minLength": 1,
-          "maxLength": 80
-        },
-        "email": {
-          "type": "string",
-          "format": "email",
-          "description": "Private email address from Firebase Auth.",
-          "maxLength": 200
-        },
-        "theme": {
-          "type": "string",
-          "enum": ["light", "dark"],
-          "description": "Preferred notebook visual theme."
-        },
-        "waterTargetGlasses": {
-          "type": "integer",
-          "description": "Daily target number of glasses of water (1 to 30)."
-        },
-        "glassSizeMl": {
-          "type": "integer",
-          "description": "Volume of one glass of water in milliliters (50 to 1000)."
-        },
-        "timezone": {
-          "type": "string",
-          "description": "IANA timezone identifier (e.g. America/Los_Angeles).",
-          "minLength": 1,
-          "maxLength": 80
-        },
-        "sampleDataSeeded": {
-          "type": "boolean",
-          "description": "Tracks whether optional sample notebook entries were added by the user."
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server timestamp when the profile was created."
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server timestamp when the profile was last updated."
-        }
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "uid",
-        "displayName",
-        "email",
-        "theme",
-        "waterTargetGlasses",
-        "glassSizeMl",
-        "timezone",
-        "sampleDataSeeded",
-        "createdAt",
-        "updatedAt"
-      ]
+      "required": ["uid", "displayName", "email", "theme", "waterTargetGlasses", "glassSizeMl", "timezone", "sampleDataSeeded", "createdAt", "updatedAt"]
     },
     "TaskItem": {
       "title": "TaskItem",
-      "description": "A personal notebook task owned strictly by one user.",
+      "description": "A personal notebook task owned strictly by one user. Optionally synchronized with a GSoC task via gsocTaskId.",
       "type": "object",
       "properties": {
-        "ownerId": {
-          "type": "string",
-          "description": "Firebase Auth UID of the task owner.",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "title": {
-          "type": "string",
-          "description": "Short task title.",
-          "minLength": 1,
-          "maxLength": 160
-        },
-        "notes": {
-          "type": "string",
-          "description": "Optional task notes.",
-          "maxLength": 2000
-        },
-        "priority": {
-          "type": "string",
-          "enum": ["high", "medium", "low"],
-          "description": "Task priority level."
-        },
-        "isTopPriority": {
-          "type": "boolean",
-          "description": "Whether this task is pinned to Today's Top 3 Priorities."
-        },
-        "category": {
-          "type": "string",
-          "enum": ["Personal", "GSoC 2027", "Learning", "Health", "Home", "Errands", "Other"],
-          "description": "Notebook category for organizing tasks."
-        },
-        "dueDate": {
-          "type": "string",
-          "description": "Optional due date in YYYY-MM-DD format, or empty string.",
-          "maxLength": 10,
-          "pattern": "^(|\\d{4}-\\d{2}-\\d{2})$"
-        },
-        "reminderTime": {
-          "type": "string",
-          "description": "Optional local reminder time in HH:mm format, or empty string.",
-          "maxLength": 5,
-          "pattern": "^(|\\d{2}:\\d{2})$"
-        },
-        "recurrence": {
-          "type": "string",
-          "enum": ["none", "daily", "weekdays", "weekly"],
-          "description": "Recurrence pattern for the task."
-        },
-        "completed": {
-          "type": "boolean",
-          "description": "Completion state. Never auto-completed for overdue items."
-        },
-        "completedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Optional timestamp when the user manually completed the task."
-        },
-        "isSample": {
-          "type": "boolean",
-          "description": "Marks explicitly loaded sample entries so they can be removed cleanly."
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server timestamp when the task was created."
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server timestamp when the task was last updated."
-        }
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "priority": { "type": "string", "enum": ["high", "medium", "low"] },
+        "isTopPriority": { "type": "boolean" },
+        "category": { "type": "string", "enum": ["Personal", "GSoC 2027", "Learning", "Health", "Home", "Errands", "Other"] },
+        "dueDate": { "type": "string", "maxLength": 10, "pattern": "^(|\\d{4}-\\d{2}-\\d{2})$" },
+        "reminderTime": { "type": "string", "maxLength": 5, "pattern": "^(|\\d{2}:\\d{2})$" },
+        "recurrence": { "type": "string", "enum": ["none", "daily", "weekdays", "weekly"] },
+        "completed": { "type": "boolean" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "isSample": { "type": "boolean" },
+        "gsocTaskId": { "type": "string", "maxLength": 128, "pattern": "^(|[a-zA-Z0-9_\\-]+)$" },
+        "estimatedMinutes": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "ownerId",
-        "title",
-        "notes",
-        "priority",
-        "isTopPriority",
-        "category",
-        "dueDate",
-        "reminderTime",
-        "recurrence",
-        "completed",
-        "completedAt",
-        "isSample",
-        "createdAt",
-        "updatedAt"
-      ]
+      "required": ["ownerId", "title", "notes", "priority", "isTopPriority", "category", "dueDate", "reminderTime", "recurrence", "completed", "completedAt", "isSample", "createdAt", "updatedAt"]
     },
     "DailyCheckin": {
       "title": "DailyCheckin",
       "description": "Daily morning mood check-in, water intake counter, and manual step entry keyed by YYYY-MM-DD.",
       "type": "object",
       "properties": {
-        "ownerId": {
-          "type": "string",
-          "description": "Firebase Auth UID of the owner.",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "dateKey": {
-          "type": "string",
-          "description": "Local date key in YYYY-MM-DD format.",
-          "minLength": 10,
-          "maxLength": 10,
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-        },
-        "mood": {
-          "type": "string",
-          "enum": ["", "Calm", "Hopeful", "Focused", "Grateful", "Neutral", "Tired", "Reflective", "Overwhelmed"],
-          "description": "Selected morning mood label, or empty string if not yet logged."
-        },
-        "moodNote": {
-          "type": "string",
-          "description": "Optional brief morning check-in reflection (not diary content).",
-          "maxLength": 500
-        },
-        "energyLevel": {
-          "type": "integer",
-          "description": "Self-reported energy level from 0 (unset) to 5."
-        },
-        "waterGlasses": {
-          "type": "integer",
-          "description": "Number of glasses of water logged today (0 to 60)."
-        },
-        "steps": {
-          "type": "integer",
-          "description": "Manually logged steps walked today (0 to 200000)."
-        },
-        "isSample": {
-          "type": "boolean",
-          "description": "Marks explicitly loaded sample check-in data."
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server timestamp when created."
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server timestamp when last updated."
-        }
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "mood": { "type": "string", "enum": ["", "Calm", "Hopeful", "Focused", "Grateful", "Neutral", "Tired", "Reflective", "Overwhelmed"] },
+        "moodNote": { "type": "string", "maxLength": 500 },
+        "energyLevel": { "type": "integer" },
+        "waterGlasses": { "type": "integer" },
+        "steps": { "type": "integer" },
+        "isSample": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "ownerId",
-        "dateKey",
-        "mood",
-        "moodNote",
-        "energyLevel",
-        "waterGlasses",
-        "steps",
-        "isSample",
-        "createdAt",
-        "updatedAt"
-      ]
+      "required": ["ownerId", "dateKey", "mood", "moodNote", "energyLevel", "waterGlasses", "steps", "isSample", "createdAt", "updatedAt"]
+    },
+    "GsocRoadmap": {
+      "title": "GsocRoadmap",
+      "description": "Preserved original PDF roadmap extraction kept separately from AI-generated study suggestions.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "prepStart": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "prepEnd": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "documentSummary": { "type": "string", "maxLength": 2000 },
+        "warnings": { "type": "array" },
+        "originalWeeks": { "type": "array" },
+        "aiSuggestions": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "fileName", "prepStart", "prepEnd", "documentSummary", "warnings", "originalWeeks", "aiSuggestions", "createdAt", "updatedAt"]
+    },
+    "GsocTask": {
+      "title": "GsocTask",
+      "description": "Weekly or daily GSoC preparation task with optional two-way sync to My Day tasks.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roadmapId": { "type": "string", "maxLength": 128, "pattern": "^(|[a-zA-Z0-9_\\-]+)$" },
+        "weekNumber": { "type": "integer" },
+        "weekTitle": { "type": "string", "maxLength": 160 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "topic": { "type": "string", "maxLength": 120 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "priority": { "type": "string", "enum": ["high", "medium", "low"] },
+        "dueDate": { "type": "string", "maxLength": 10, "pattern": "^(|\\d{4}-\\d{2}-\\d{2})$" },
+        "estimatedMinutes": { "type": "integer" },
+        "actualMinutes": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "source": { "type": "string", "enum": ["pdf", "ai-suggested", "manual"] },
+        "syncedToMyDay": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "roadmapId", "weekNumber", "weekTitle", "title", "topic", "notes", "priority", "dueDate", "estimatedMinutes", "actualMinutes", "completed", "completedAt", "source", "syncedToMyDay", "createdAt", "updatedAt"]
+    },
+    "GsocLearningLog": {
+      "title": "GsocLearningLog",
+      "description": "Focused learning session log for GSoC preparation.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "skill": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "resource": { "type": "string", "maxLength": 300 },
+        "minutesSpent": { "type": "integer" },
+        "whatILearned": { "type": "string", "maxLength": 2000 },
+        "practicalWork": { "type": "string", "maxLength": 2000 },
+        "confidence": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "date", "topic", "skill", "resource", "minutesSpent", "whatILearned", "practicalWork", "confidence", "createdAt", "updatedAt"]
+    },
+    "GsocContribution": {
+      "title": "GsocContribution",
+      "description": "Manual GitHub and open-source contribution record.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "githubUsername": { "type": "string", "maxLength": 80 },
+        "repo": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "organisation": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "issuesExplored": { "type": "string", "maxLength": 500 },
+        "issuesAssigned": { "type": "string", "maxLength": 500 },
+        "pullRequestTitle": { "type": "string", "maxLength": 200 },
+        "prUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["exploring", "in-progress", "submitted", "changes-requested", "merged", "closed"] },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "date": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "githubUsername", "repo", "organisation", "issuesExplored", "issuesAssigned", "pullRequestTitle", "prUrl", "status", "notes", "date", "createdAt", "updatedAt"]
+    },
+    "GsocOrganisation": {
+      "title": "GsocOrganisation",
+      "description": "Candidate GSoC organisation research profile.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "website": { "type": "string", "maxLength": 400 },
+        "githubUrl": { "type": "string", "maxLength": 400 },
+        "languages": { "type": "string", "maxLength": 300 },
+        "projects": { "type": "string", "maxLength": 1500 },
+        "guidelines": { "type": "string", "maxLength": 1500 },
+        "channels": { "type": "string", "maxLength": 400 },
+        "communityActivity": { "type": "string", "maxLength": 500 },
+        "potentialMentors": { "type": "string", "maxLength": 500 },
+        "observations": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["researching", "shortlisted", "contributing", "selected", "archived"] },
+        "isFavourite": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "website", "githubUrl", "languages", "projects", "guidelines", "channels", "communityActivity", "potentialMentors", "observations", "status", "isFavourite", "createdAt", "updatedAt"]
+    },
+    "GsocProposal": {
+      "title": "GsocProposal",
+      "description": "GSoC proposal draft workspace. Status is only marked submitted upon explicit user action.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "organisation": { "type": "string", "maxLength": 120 },
+        "problemStatement": { "type": "string", "maxLength": 4000 },
+        "proposedSolution": { "type": "string", "maxLength": 4000 },
+        "technicalApproach": { "type": "string", "maxLength": 5000 },
+        "deliverables": { "type": "string", "maxLength": 3000 },
+        "timeline": { "type": "string", "maxLength": 4000 },
+        "skillsRequired": { "type": "string", "maxLength": 1000 },
+        "communicationNotes": { "type": "string", "maxLength": 2500 },
+        "feedback": { "type": "string", "maxLength": 2500 },
+        "draftProgress": { "type": "integer" },
+        "checklistDone": { "type": "array" },
+        "status": { "type": "string", "enum": ["drafting", "review", "ready", "submitted"] },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "organisation", "problemStatement", "proposedSolution", "technicalApproach", "deliverables", "timeline", "skillsRequired", "communicationNotes", "feedback", "draftProgress", "checklistDone", "status", "submittedAt", "createdAt", "updatedAt"]
+    },
+    "GsocMilestone": {
+      "title": "GsocMilestone",
+      "description": "Suggested or custom GSoC preparation milestone.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 60 },
+        "targetDate": { "type": "string", "maxLength": 10, "pattern": "^(|\\d{4}-\\d{2}-\\d{2})$" },
+        "completed": { "type": "boolean" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "isSuggested": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "category", "targetDate", "completed", "completedAt", "notes", "isSuggested", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "ExercisePlan": {
+      "title": "ExercisePlan",
+      "description": "Weekday exercise schedule template keyed by mon, tue, wed, thu, fri, sat, or sun.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dayOfWeek": { "type": "string", "enum": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] },
+        "isRestDay": { "type": "boolean" },
+        "dayNotes": { "type": "string", "maxLength": 500 },
+        "exercises": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "dayOfWeek", "isRestDay", "dayNotes", "exercises", "createdAt", "updatedAt"]
+    },
+    "ExerciseLog": {
+      "title": "ExerciseLog",
+      "description": "Daily exercise checklist snapshot and completion record keyed by YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "isRestDay": { "type": "boolean" },
+        "entries": { "type": "array" },
+        "dayNotes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "dateKey", "isRestDay", "entries", "dayNotes", "createdAt", "updatedAt"]
+    },
+    "Medication": {
+      "title": "Medication",
+      "description": "Personal medication organiser record entered strictly by the user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "dosage": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "dosageUnit": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "instructions": { "type": "string", "maxLength": 500 },
+        "frequency": { "type": "string", "enum": ["daily", "specific-days", "weekly", "custom"] },
+        "daysOfWeek": { "type": "array" },
+        "intervalDays": { "type": "integer" },
+        "scheduledTimes": { "type": "array" },
+        "startDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "endDate": { "type": "string", "maxLength": 10, "pattern": "^(|\\d{4}-\\d{2}-\\d{2})$" },
+        "prescribingDoctor": { "type": "string", "maxLength": 120 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["active", "paused"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "dosage", "dosageUnit", "instructions", "frequency", "daysOfWeek", "intervalDays", "scheduledTimes", "startDate", "endDate", "prescribingDoctor", "notes", "status", "createdAt", "updatedAt"]
+    },
+    "MedicationDose": {
+      "title": "MedicationDose",
+      "description": "Individual scheduled medication dose record with deterministic ID preventing duplicates.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "medicationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "medicationName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "dosageLabel": { "type": "string", "maxLength": 80 },
+        "instructionsSnapshot": { "type": "string", "maxLength": 500 },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "scheduledTime": { "type": "string", "minLength": 5, "maxLength": 5, "pattern": "^\\d{2}:\\d{2}$" },
+        "reminderTime": { "type": "string", "maxLength": 5, "pattern": "^(|\\d{2}:\\d{2})$" },
+        "status": { "type": "string", "enum": ["pending", "taken", "skipped", "postponed"] },
+        "actualTakenTime": { "type": "string", "maxLength": 5, "pattern": "^(|\\d{2}:\\d{2})$" },
+        "takenAt": { "type": "string", "format": "date-time" },
+        "skipReason": { "type": "string", "maxLength": 300 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "medicationId", "medicationName", "dosageLabel", "instructionsSnapshot", "dateKey", "scheduledTime", "reminderTime", "status", "actualTakenTime", "takenAt", "skipReason", "notes", "createdAt", "updatedAt"]
+    },
+    "SkincareProduct": {
+      "title": "SkincareProduct",
+      "description": "Personal skincare or haircare product owned by the user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "brand": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "enum": ["Cleanser", "Moisturiser", "Sunscreen", "Serum", "Toner", "Exfoliant", "Treatment", "Face mask", "Haircare", "Scalp care", "Other"] },
+        "productType": { "type": "string", "maxLength": 80 },
+        "ingredients": { "type": "string", "maxLength": 4000 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "usageInstructions": { "type": "string", "maxLength": 1500 },
+        "purchaseDate": { "type": "string", "maxLength": 10, "pattern": "^(|\\d{4}-\\d{2}-\\d{2})$" },
+        "openingDate": { "type": "string", "maxLength": 10, "pattern": "^(|\\d{4}-\\d{2}-\\d{2})$" },
+        "expiryDate": { "type": "string", "maxLength": 10, "pattern": "^(|\\d{4}-\\d{2}-\\d{2})$" },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["Currently using", "Not started", "Paused", "Finished", "Expired"] },
+        "photoCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "brand", "category", "productType", "ingredients", "description", "usageInstructions", "purchaseDate", "openingDate", "expiryDate", "notes", "status", "photoCount", "createdAt", "updatedAt"]
+    },
+    "SkincareProductPhoto": {
+      "title": "SkincareProductPhoto",
+      "description": "Compressed front-label or ingredient-label photograph attached to a product record.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "enum": ["front", "ingredients", "other"] },
+        "mimeType": { "type": "string", "enum": ["image/jpeg", "image/png", "image/webp"] },
+        "dataUrl": { "type": "string", "minLength": 32, "maxLength": 750000 },
+        "caption": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "productId", "label", "mimeType", "dataUrl", "caption", "createdAt", "updatedAt"]
+    },
+    "SkincareRoutine": {
+      "title": "SkincareRoutine",
+      "description": "Editable AM, PM, or haircare/scalp routine plan keyed by routine type.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "routineType": { "type": "string", "enum": ["am", "pm", "haircare"] },
+        "steps": { "type": "array" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "routineType", "steps", "notes", "createdAt", "updatedAt"]
+    },
+    "SkincareRoutineLog": {
+      "title": "SkincareRoutineLog",
+      "description": "Daily completion log for AM, PM, or haircare routine keyed deterministically by routineType and dateKey.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "routineType": { "type": "string", "enum": ["am", "pm", "haircare"] },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "stepResults": { "type": "array" },
+        "washDay": { "type": "boolean" },
+        "observations": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "routineType", "dateKey", "stepResults", "washDay", "observations", "createdAt", "updatedAt"]
+    },
+    "SkincareUsageLog": {
+      "title": "SkincareUsageLog",
+      "description": "Explicit product usage event recording actual application separate from routine completion.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "timeHHMM": { "type": "string", "maxLength": 5, "pattern": "^(|\\d{2}:\\d{2})$" },
+        "routineType": { "type": "string", "enum": ["am", "pm", "haircare", "standalone"] },
+        "completed": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "observations": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "productId", "productName", "dateKey", "timeHHMM", "routineType", "completed", "notes", "observations", "createdAt", "updatedAt"]
+    },
+    "SkincareJournalEntry": {
+      "title": "SkincareJournalEntry",
+      "description": "Personal skin and scalp observation log separate from the private diary.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "skinObservations": { "type": "string", "maxLength": 1500 },
+        "scalpObservations": { "type": "string", "maxLength": 1500 },
+        "dryness": { "type": "integer" },
+        "oiliness": { "type": "integer" },
+        "texture": { "type": "integer" },
+        "irritation": { "type": "integer" },
+        "tags": { "type": "array" },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "photoIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "dateKey", "skinObservations", "scalpObservations", "dryness", "oiliness", "texture", "irritation", "tags", "notes", "photoIds", "createdAt", "updatedAt"]
+    },
+    "SkincareIntroduction": {
+      "title": "SkincareIntroduction",
+      "description": "Log tracking newly introduced skincare or haircare products and follow-up observations.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "introductionDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "plannedFrequency": { "type": "string", "maxLength": 120 },
+        "initialObservations": { "type": "string", "maxLength": 1000 },
+        "followUpObservations": { "type": "string", "maxLength": 1500 },
+        "outcome": { "type": "string", "enum": ["testing", "continued", "paused", "stopped"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "productId", "productName", "introductionDate", "plannedFrequency", "initialObservations", "followUpObservations", "outcome", "createdAt", "updatedAt"]
+    },
+    "SkincareProgressPhoto": {
+      "title": "SkincareProgressPhoto",
+      "description": "Private dated progress photograph for skin, hair, or scalp reflection.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "area": { "type": "string", "enum": ["skin", "hair", "scalp"] },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "mimeType": { "type": "string", "enum": ["image/jpeg", "image/png", "image/webp"] },
+        "dataUrl": { "type": "string", "minLength": 32, "maxLength": 750000 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "area", "dateKey", "mimeType", "dataUrl", "notes", "createdAt", "updatedAt"]
+    },
+    "EmotionCheckin": {
+      "title": "EmotionCheckin",
+      "description": "Structured morning or evening emotion check-in completely separate from the encrypted private diary.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "slot": { "type": "string", "enum": ["morning", "evening"] },
+        "timeHHMM": { "type": "string", "maxLength": 5, "pattern": "^(|\\d{2}:\\d{2})$" },
+        "primaryMood": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "emotions": { "type": "array" },
+        "intensity": { "type": "integer" },
+        "energyLevel": { "type": "integer" },
+        "triggers": { "type": "string", "maxLength": 500 },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "dateKey", "slot", "timeHHMM", "primaryMood", "emotions", "intensity", "energyLevel", "triggers", "notes", "createdAt", "updatedAt"]
+    },
+    "EmotionSummary": {
+      "title": "EmotionSummary",
+      "description": "Saved weekly AI reflection generated strictly from structured emotion check-ins.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "weekStart": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "weekEnd": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "recordCount": { "type": "integer" },
+        "facts": { "type": "object" },
+        "interpretations": { "type": "object" },
+        "dismissed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "weekStart", "weekEnd", "recordCount", "facts", "interpretations", "dismissed", "createdAt", "updatedAt"]
+    },
+    "DiaryVaultMeta": {
+      "title": "DiaryVaultMeta",
+      "description": "Client-side encrypted key-wrapping metadata for the private diary. Never stores plaintext PIN, recovery key, or DEK.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "version": { "type": "integer" },
+        "kdfIterations": { "type": "integer" },
+        "pinSalt": { "type": "string", "minLength": 16, "maxLength": 64 },
+        "pinWrapIv": { "type": "string", "minLength": 12, "maxLength": 48 },
+        "pinWrappedDek": { "type": "string", "minLength": 32, "maxLength": 160 },
+        "recoverySalt": { "type": "string", "minLength": 16, "maxLength": 64 },
+        "recoveryWrapIv": { "type": "string", "minLength": 12, "maxLength": 48 },
+        "recoveryWrappedDek": { "type": "string", "minLength": 32, "maxLength": 160 },
+        "autoLockMinutes": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "version", "kdfIterations", "pinSalt", "pinWrapIv", "pinWrappedDek", "recoverySalt", "recoveryWrapIv", "recoveryWrappedDek", "autoLockMinutes", "createdAt", "updatedAt"]
+    },
+    "DiaryEntryEncrypted": {
+      "title": "DiaryEntryEncrypted",
+      "description": "Strictly AES-256-GCM ciphertext diary entry. Zero plaintext title, body, prompt, or metadata.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "iv": { "type": "string", "minLength": 12, "maxLength": 48 },
+        "ciphertext": { "type": "string", "minLength": 16, "maxLength": 300000 },
+        "attachmentCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "dateKey", "iv", "ciphertext", "attachmentCount", "createdAt", "updatedAt"]
+    },
+    "DiaryAttachmentEncrypted": {
+      "title": "DiaryAttachmentEncrypted",
+      "description": "Strictly AES-256-GCM ciphertext diary photo attachment. Zero plaintext filename, MIME type, or image bytes.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "entryId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "iv": { "type": "string", "minLength": 12, "maxLength": 48 },
+        "ciphertext": { "type": "string", "minLength": 16, "maxLength": 850000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "entryId", "iv", "ciphertext", "createdAt", "updatedAt"]
+    },
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "Independent personal calendar event owned strictly by one user. Never duplicates records from other modules.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "startTime": { "type": "string", "maxLength": 5, "pattern": "^(|\\d{2}:\\d{2})$" },
+        "endTime": { "type": "string", "maxLength": 5, "pattern": "^(|\\d{2}:\\d{2})$" },
+        "category": { "type": "string", "enum": ["Personal", "GSoC", "Learning", "Health", "Deadline", "Diary Reminder", "Other"] },
+        "reminderEnabled": { "type": "boolean" },
+        "reminderMinutesBefore": { "type": "integer" },
+        "recurrence": { "type": "string", "enum": ["none", "daily", "weekdays", "weekly", "monthly"] },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "description", "dateKey", "startTime", "endTime", "category", "reminderEnabled", "reminderMinutesBefore", "recurrence", "notes", "completed", "createdAt", "updatedAt"]
+    },
+    "ProgressInsight": {
+      "title": "ProgressInsight",
+      "description": "Optional saved Gemini weekly or monthly reflection derived strictly from numeric aggregate statistics (never diary or private medication notes).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "period": { "type": "string", "enum": ["weekly", "monthly"] },
+        "rangeStart": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "rangeEnd": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "facts": { "type": "array" },
+        "interpretations": { "type": "array" },
+        "dismissed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "period", "rangeStart", "rangeEnd", "facts", "interpretations", "dismissed", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
-    "/users/{userId}/profile/{docId}": {
-      "schema": { "$ref": "#/entities/UserProfile" },
-      "description": "Private user profile and notebook preferences strictly isolated to the owning user."
-    },
-    "/users/{userId}/tasks/{taskId}": {
-      "schema": { "$ref": "#/entities/TaskItem" },
-      "description": "User's private task items with owner isolation, priority, recurrence, and optional reminder times."
-    },
-    "/users/{userId}/dailyCheckins/{dateKey}": {
-      "schema": { "$ref": "#/entities/DailyCheckin" },
-      "description": "User's daily mood check-in, water glass count, and manual step count keyed by YYYY-MM-DD."
-    }
+    "/users/{userId}/profile/{docId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Private user profile and preferences." },
+    "/users/{userId}/tasks/{taskId}": { "schema": { "$ref": "#/entities/TaskItem" }, "description": "Phase 1 tasks with optional GSoC sync reference." },
+    "/users/{userId}/dailyCheckins/{dateKey}": { "schema": { "$ref": "#/entities/DailyCheckin" }, "description": "Daily mood, water, and step records." },
+    "/users/{userId}/gsocRoadmaps/{roadmapId}": { "schema": { "$ref": "#/entities/GsocRoadmap" }, "description": "Saved PDF roadmap extractions and separate AI suggestions." },
+    "/users/{userId}/gsocTasks/{taskId}": { "schema": { "$ref": "#/entities/GsocTask" }, "description": "GSoC weekly and daily planner tasks." },
+    "/users/{userId}/gsocLearningLogs/{logId}": { "schema": { "$ref": "#/entities/GsocLearningLog" }, "description": "Focused GSoC learning sessions." },
+    "/users/{userId}/gsocContributions/{contribId}": { "schema": { "$ref": "#/entities/GsocContribution" }, "description": "GitHub and open-source contributions." },
+    "/users/{userId}/gsocOrganisations/{orgId}": { "schema": { "$ref": "#/entities/GsocOrganisation" }, "description": "Candidate GSoC organisation research profiles." },
+    "/users/{userId}/gsocProposals/{proposalId}": { "schema": { "$ref": "#/entities/GsocProposal" }, "description": "GSoC proposal drafts and checklists." },
+    "/users/{userId}/gsocMilestones/{milestoneId}": { "schema": { "$ref": "#/entities/GsocMilestone" }, "description": "Editable suggested and custom GSoC milestones." },
+    "/users/{userId}/exercisePlans/{dayOfWeek}": { "schema": { "$ref": "#/entities/ExercisePlan" }, "description": "Phase 3 weekly exercise schedule by weekday." },
+    "/users/{userId}/exerciseLogs/{dateKey}": { "schema": { "$ref": "#/entities/ExerciseLog" }, "description": "Phase 3 daily exercise checklist and completion logs." },
+    "/users/{userId}/medications/{medicationId}": { "schema": { "$ref": "#/entities/Medication" }, "description": "Phase 4 personal medication records and recurring schedules." },
+    "/users/{userId}/medicationDoses/{doseId}": { "schema": { "$ref": "#/entities/MedicationDose" }, "description": "Phase 4 scheduled dose logs, skip reasons, and reminder changes." },
+    "/users/{userId}/skincareProducts/{productId}": { "schema": { "$ref": "#/entities/SkincareProduct" }, "description": "Phase 5 skincare and haircare product inventory." },
+    "/users/{userId}/skincareProductPhotos/{photoId}": { "schema": { "$ref": "#/entities/SkincareProductPhoto" }, "description": "Phase 5 private compressed product label photos." },
+    "/users/{userId}/skincareRoutines/{routineId}": { "schema": { "$ref": "#/entities/SkincareRoutine" }, "description": "Phase 5 AM, PM, and haircare routine definitions." },
+    "/users/{userId}/skincareRoutineLogs/{logId}": { "schema": { "$ref": "#/entities/SkincareRoutineLog" }, "description": "Phase 5 daily routine completion and wash-day logs." },
+    "/users/{userId}/skincareUsageLogs/{usageId}": { "schema": { "$ref": "#/entities/SkincareUsageLog" }, "description": "Phase 5 explicit product application history." },
+    "/users/{userId}/skincareJournal/{entryId}": { "schema": { "$ref": "#/entities/SkincareJournalEntry" }, "description": "Phase 5 skin and scalp observation journal entries." },
+    "/users/{userId}/skincareIntroductions/{introId}": { "schema": { "$ref": "#/entities/SkincareIntroduction" }, "description": "Phase 5 newly introduced product tracking." },
+    "/users/{userId}/skincareProgressPhotos/{photoId}": { "schema": { "$ref": "#/entities/SkincareProgressPhoto" }, "description": "Phase 5 private dated skin, hair, and scalp progress photos." },
+    "/users/{userId}/emotionCheckins/{checkinId}": { "schema": { "$ref": "#/entities/EmotionCheckin" }, "description": "Phase 6 morning and evening structured emotion check-ins." },
+    "/users/{userId}/emotionSummaries/{summaryId}": { "schema": { "$ref": "#/entities/EmotionSummary" }, "description": "Phase 6 weekly AI summaries generated strictly from emotion check-ins." },
+    "/users/{userId}/diaryMeta/{docId}": { "schema": { "$ref": "#/entities/DiaryVaultMeta" }, "description": "Phase 6 wrapped diary encryption key metadata." },
+    "/users/{userId}/diaryEntries/{entryId}": { "schema": { "$ref": "#/entities/DiaryEntryEncrypted" }, "description": "Phase 6 AES-256-GCM encrypted diary entries." },
+    "/users/{userId}/diaryAttachments/{attachmentId}": { "schema": { "$ref": "#/entities/DiaryAttachmentEncrypted" }, "description": "Phase 6 AES-256-GCM encrypted diary photo attachments." },
+    "/users/{userId}/calendarEvents/{eventId}": { "schema": { "$ref": "#/entities/CalendarEvent" }, "description": "Phase 7 independent personal calendar events." },
+    "/users/{userId}/progressInsights/{insightId}": { "schema": { "$ref": "#/entities/ProgressInsight" }, "description": "Phase 7 saved Gemini progress reflections generated strictly from aggregate statistics." }
   }
 }
